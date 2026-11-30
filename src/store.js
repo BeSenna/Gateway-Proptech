@@ -89,7 +89,7 @@ class ApiStore {
       exigeToken: true, ativo: true, rotasPublicas, criadoEm: agora, atualizadoEm: agora,
     });
     const lista = [];
-    if (morador) lista.push(base("MS Moradores", "/morador", morador, ["POST /auth/login", "GET /health"]));
+    if (morador) lista.push(base("MS Moradores", "/morador", morador, ["POST /auth/login", "POST /auth/refresh", "POST /auth/logout", "GET /health"]));
     if (financeiro) lista.push(base("MS Financeiro", "/financeiro", financeiro, ["GET /health"]));
     if (servicos) lista.push(base("MS Serviços", "/servicos", servicos, ["GET /health"]));
     return lista.map((a) => ({ ...a, ...validar(a, [], a.id) })); // normaliza e valida (URL inválida no Infisical falha na subida)

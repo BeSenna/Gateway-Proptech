@@ -120,7 +120,7 @@ test("o cadastro sobrevive a reinício (arquivo JSON) e a semente só vale na pr
   const { gw, token } = await admin(t, { semente: { morador: "http://127.0.0.1:7522", financeiro: "http://127.0.0.1:7523/condominio/financeiro" } });
   const semente = gw.store.listar();
   assert.deepEqual(semente.map((a) => a.prefixo).sort(), ["/financeiro", "/morador"]);
-  assert.deepEqual(semente.find((a) => a.prefixo === "/morador").rotasPublicas, ["POST /auth/login", "GET /health"]);
+  assert.deepEqual(semente.find((a) => a.prefixo === "/morador").rotasPublicas, ["POST /auth/login", "POST /auth/refresh", "POST /auth/logout", "GET /health"]);
 
   await fetch(`${gw.url}/admin/api/apis`, json(token, "POST", { nome: "Nova", prefixo: "/nova", destino: "http://127.0.0.1:9" }));
   const depois = new ApiStore(gw.dataDir, { servicos: "http://outro:1" }); // "reinicia" lendo o mesmo diretório

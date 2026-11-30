@@ -133,3 +133,20 @@ test("/health do gateway é público e informa as APIs", async (t) => {
   assert.equal(corpo.status, "Healthy");
   assert.deepEqual(corpo.checks.apis, { cadastradas: 1, ativas: 1 });
 });
+
+test("renovação de sessão (refresh e logout) passa sem token, mesmo com access token vencido", async (t) => {
+  const c = await cenario((req) => (req.url === "/auth/logout" ? { status: 204 } : { status: 200, corpo: { accessToken: "novo", refreshToken: "novo2" } }));
+  t.after(c.fechar);
+  const vencido = `Bearer ${tokenMorador({}, { expiresIn: -10 })}`;
+  const corpo = JSON.stringify({ refreshToken: "abc" });
+  const cab = { "Content-Type": "application/json", Authorization: vencido };
+  const r = await fetch(`${c.gw.url}/morador/auth/refresh`, { method: "POST", headers: cab, body: corpo });
+  assert.equal(r.status, 200);
+  assert.deepEqual(await r.json(), { accessToken: "novo", refreshToken: "novo2" });
+  const l = await fetch(`${c.gw.url}/morador/auth/logout`, { method: "POST", headers: cab, body: corpo });
+  assert.equal(l.status, 204);
+  assert.deepEqual(c.destino.recebidas.map((x) => x.url), ["/auth/refresh", "/auth/logout"]);
+  assert.equal(c.destino.recebidas[0].corpo, corpo);
+  // só o método combinado é público: GET na mesma rota continua pedindo token
+  assert.equal((await fetch(`${c.gw.url}/morador/auth/refresh`)).status, 401);
+});

@@ -19,6 +19,8 @@ Frontend ──► Gateway (7521) ──┬──► MS Moradores  (7522)
 | O frontend chama                                   | O gateway encaminha para                  | Token? |
 |----------------------------------------------------|-------------------------------------------|--------|
 | `POST /condominio/gateway/morador/auth/login`      | `MS Moradores` → `POST /auth/login`       | não (rota pública cadastrada) |
+| `POST /condominio/gateway/morador/auth/refresh`    | `MS Moradores` → `POST /auth/refresh`     | não (rota pública cadastrada) |
+| `POST /condominio/gateway/morador/auth/logout`     | `MS Moradores` → `POST /auth/logout`      | não (rota pública cadastrada) |
 | `GET  /condominio/gateway/morador/bloco`           | `MS Moradores` → `GET /bloco`             | sim |
 | `GET  /condominio/gateway/financeiro/cobranca`     | `MS Financeiro` → `GET <destino>/cobranca` | sim |
 | `GET  /condominio/gateway/health`                  | resposta do próprio gateway               | não |
@@ -31,7 +33,11 @@ Regras:
 2. Rotas **protegidas** exigem `Authorization: Bearer <token>`: o gateway confere assinatura (HS256, o mesmo `JWT_SECRET`
    dos microsserviços) e validade. Sem token, inválido ou expirado → `401`. Ele **não** pede login de novo e **não
    substitui** a validação dos serviços: cada microsserviço continua protegendo as suas rotas.
-3. **Rotas públicas** (login, saúde) são cadastradas por API, no formato `MÉTODO /caminho` (`GET /docs/*` libera tudo abaixo).
+3. **Rotas públicas** (login, renovação de sessão, saúde) são cadastradas por API, no formato `MÉTODO /caminho` (`GET /docs/*` libera tudo abaixo).
+   Para o **MS Moradores** são: `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout` e `GET /health`.
+   `refresh` e `logout` precisam ser públicas porque o token de acesso costuma já ter vencido quando são chamadas (quem as protege é o refresh token, validado pelo MS Moradores).
+   > **Atenção:** a lista acima só entra sozinha na **primeira subida** (semente). Se a API "MS Moradores" já está cadastrada
+   > (arquivo `data/apis.json`), abra `/admin`, edite-a e acrescente `POST /auth/refresh` e `POST /auth/logout` em *Rotas públicas*; vale na hora, sem reiniciar.
 4. Respostas de erro do gateway: `404` rota/API inexistente ou inativa, `502` serviço fora do ar, `504` serviço lento (30 s).
 5. Caminhos com `..` são recusados (`400`), para ninguém escapar do caminho base do serviço.
 
