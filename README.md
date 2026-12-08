@@ -58,7 +58,7 @@ Frontend ──► Gateway (7521) ──┬──► MS Moradores  (7522)
 | `POST /condominio/gateway/morador/auth/refresh` | `MS Moradores` → `POST /auth/refresh` | não (rota pública cadastrada) |
 | `POST /condominio/gateway/morador/auth/logout` | `MS Moradores` → `POST /auth/logout` | não (rota pública cadastrada) |
 | `GET /condominio/gateway/morador/bloco` | `MS Moradores` → `GET /bloco` | sim |
-| `GET /condominio/gateway/financeiro/cobranca` | `MS Financeiro` → `GET <destino>/cobranca` | sim |
+| `GET /condominio/gateway/financeiro/cobrancas` | `MS Financeiro` → `GET /cobrancas` | sim |
 | `GET /condominio/gateway/health` | resposta do próprio gateway | não |
 | `GET /condominio/gateway/admin` | painel de cadastro de APIs | login do painel |
 
@@ -81,7 +81,7 @@ Cada requisição passa por estas etapas, nesta ordem. Se uma etapa recusa, as s
 ### Regras que vale saber
 
 1. O **prefixo** (`/morador`) escolhe a API; o resto do caminho, o método, o corpo e a query seguem para o serviço.
-   O **destino** pode ter caminho base (ex.: `http://<IP-INTERNO>:7523/condominio/financeiro`).
+   O **destino** pode ter caminho base (só se o serviço usar prefixo; Moradores e Financeiro não usam, então o destino deles é só `http://<IP-INTERNO>:porta`).
 2. Rotas **protegidas** exigem `Authorization: Bearer <token>`. O gateway **não** pede login de novo e **não substitui**
    a validação dos serviços: cada microsserviço continua protegendo as suas rotas.
 3. **Rotas públicas** (login, renovação de sessão, saúde) são cadastradas por API, no formato `MÉTODO /caminho`
@@ -135,7 +135,7 @@ Crie estes segredos no ambiente `dev` do projeto do gateway. O gateway **não so
 | `ADMIN_SENHA_HASH` | gerado por `npm run hash-senha` (guarde só o hash, nunca a senha) |
 | `ADMIN_JWT_SECRET` | texto longo e aleatório, **diferente** do `JWT_SECRET` |
 | `MORADOR_API_URL` | `http://<IP-INTERNO>:7522` (endereço interno do Moradores) |
-| `FINANCEIRO_API_URL` | `http://<IP-INTERNO>:7523/condominio/financeiro` |
+| `FINANCEIRO_API_URL` | `http://<IP-INTERNO>:7523` (endereço interno do Financeiro, sem caminho) |
 | `SERVICOS_API_URL` | vazio por enquanto |
 | `PORT` | `7521` (opcional) |
 
